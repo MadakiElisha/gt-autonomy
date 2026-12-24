@@ -21,3 +21,6 @@ data/
 
 .env
 .vscode/
+
+# Figures made by the examples
+output/

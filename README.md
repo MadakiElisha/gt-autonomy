@@ -5,7 +5,7 @@ An autonomous GT car that learns its grip limit while racing, with a drone scout
 ## Roadmap
 
 - [x] 1. Grip model (tyres, downforce, weight transfer)
-- [ ] 2. Full moving car model
+- [x] 2. Full moving car model
 - [ ] 3. Track and minimum-time racing line
 - [ ] 4. Real-time MPC driver
 - [ ] 5. Live grip learning
@@ -19,6 +19,8 @@ source env.sh
 pip install -e ".[dev]"
 pytest
 python -m gt_autonomy.grip
+python -m gt_autonomy.vehicle
+python examples/step2_slide.py
 ```
 
 Run `source env.sh` in each new terminal. It changes only that terminal.
