@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gt-autonomy"
+version = "0.1.0"
+description = "Autonomous GT racing at the grip limit, with a drone scout"
+requires-python = ">=3.12"
+dependencies = ["numpy", "scipy", "matplotlib", "casadi"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

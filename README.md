@@ -1,0 +1,32 @@
+# gt-autonomy
+
+An autonomous GT car that learns its grip limit while racing, with a drone scouting the track ahead.
+
+## Roadmap
+
+- [x] 1. Grip model (tyres, downforce, weight transfer)
+- [ ] 2. Full moving car model
+- [ ] 3. Track and minimum-time racing line
+- [ ] 4. Real-time MPC driver
+- [ ] 5. Live grip learning
+- [ ] 6. Drone scout
+- [ ] 7. ROS 2, telemetry validation and report
+
+## Start
+
+```bash
+source env.sh
+pip install -e ".[dev]"
+pytest
+python -m gt_autonomy.grip
+```
+
+Run `source env.sh` in each new terminal. It changes only that terminal.
+
+## Isolation rules
+
+- Python packages go in this project's `.venv`, never system-wide.
+- ROS 2, Gazebo and PX4 for this project run in a container from Step 6.
+- The project uses ROS domain 42 and its own Gazebo partition.
+
+Car parameters are representative of a GT3-type car, not measured from a real one.
