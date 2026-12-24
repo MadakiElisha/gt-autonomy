@@ -7,7 +7,7 @@ An autonomous GT car that learns its grip limit while racing, with a drone scout
 - [x] 1. Grip model (tyres, downforce, weight transfer)
 - [x] 2. Full moving car model
 - [x] 3. Track and minimum-time racing line
-- [ ] 4. Real-time MPC driver
+- [ ] 4. Real-time MPC driver (4a: drives full laps, done; 4b: real time)
 - [ ] 5. Live grip learning
 - [ ] 6. Drone scout
 - [ ] 7. ROS 2, telemetry validation and report
@@ -23,6 +23,8 @@ python -m gt_autonomy.vehicle
 python examples/step2_slide.py
 python -m gt_autonomy.raceline
 python examples/step3_silverstone.py
+python -m gt_autonomy.mpc          # three full laps, takes several minutes
+python examples/step4_damp_corner.py
 ```
 
 Run `source env.sh` in each new terminal. It changes only that terminal.

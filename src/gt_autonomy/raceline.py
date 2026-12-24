@@ -11,18 +11,34 @@ from dataclasses import dataclass, replace
 import casadi as ca
 import numpy as np
 
-from gt_autonomy.grip import Car, max_accel, max_braking, max_lateral, resistance
+from gt_autonomy.grip import (Car, axle_loads, max_accel, max_braking, max_lateral,
+                              resistance, solve, tyre_peak)
 from gt_autonomy.track import Track, load
 
 CAR_WIDTH = 2.0
 
 
+def fixed_balance_braking(car, v, front):
+    """Peak deceleration when a set share of braking goes to the front axle.
+
+    The limit comes when either axle runs out of grip, so it is lower than
+    Step 1's max_braking, which assumes a perfect split at every speed.
+    """
+    def ok(a):
+        total = car.m * a - resistance(car, v)
+        load_f, load_r = axle_loads(car, v, -a)
+        return (front * total <= 2 * tyre_peak(car, load_f / 2)
+                and (1 - front) * total <= 2 * tyre_peak(car, load_r / 2))
+    return solve(ok)
+
+
 class Limits:
     """Step 1 grip limits as smooth functions of speed, in m/s^2.
 
-    grip_use below 1 keeps some grip in reserve.
+    grip_use below 1 keeps some grip in reserve. brake_front is the car's
+    fixed front brake share; None assumes a perfect split.
     """
-    def __init__(self, car, grip_use=1.0):
+    def __init__(self, car, grip_use=1.0, brake_front=None):
         self.car, self.grip_use = car, grip_use
         self.power = car.power * car.driveline_eff / car.m
         v = np.linspace(8, 95, 40)
@@ -30,7 +46,9 @@ class Limits:
         endless = replace(car, power=1e9)        # leaves only the traction limit
         fits = {
             "lateral": [max_lateral(car, a)[0] for a in v],
-            "brake": np.array([max_braking(car, a) for a in v]) - drag,
+            "brake": np.array([max_braking(car, a) if brake_front is None else
+                               fixed_balance_braking(car, a, brake_front)
+                               for a in v]) - drag,
             "drive": np.array([max_accel(endless, a) for a in v]) + drag,
             "drag": drag,
         }
@@ -56,8 +74,12 @@ class Lap:
     t: np.ndarray                # time at each point, s
 
 
-def fastest_lap(track: Track, limits: Limits, follow_centre=False, verbose=False):
-    """Minimum-time lap. follow_centre locks the car to the middle of the road."""
+def fastest_lap(track: Track, limits: Limits, follow_centre=False, edge=0.0,
+                verbose=False):
+    """Minimum-time lap, keeping the car at least edge metres inside the track.
+
+    follow_centre locks the car to the middle of the road.
+    """
     N, ds = len(track.x), track.ds
     kc = ca.DM(track.curvature)
     opti = ca.Opti()
@@ -89,7 +111,7 @@ def fastest_lap(track: Track, limits: Limits, follow_centre=False, verbose=False
     if follow_centre:
         opti.subject_to(n == 0)
     else:
-        half = CAR_WIDTH / 2
+        half = CAR_WIDTH / 2 + edge
         opti.subject_to(opti.bounded(-(track.right - half), n, track.left - half))
 
     # A tiny charge for sudden inputs removes chatter; it is not lap time
